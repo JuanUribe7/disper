@@ -1,0 +1,28 @@
+##Spring Configuration
+server:
+  port: 8080
+spring:
+  application:
+    name: Dispersiones_disbursers_MS
+  devtools:
+    add-properties: false
+  h2:
+    console:
+      enabled: true
+      path: /h2
+  profiles:
+    include: null
+    active: ${ENVIRONMENT}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
