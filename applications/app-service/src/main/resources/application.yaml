@@ -1,28 +1,41 @@
-##Spring Configuration
 server:
-  port: 8080
+  port: 8081
 spring:
   application:
-    name: Dispersiones_disbursers_MS
+    name: "Dispersiones_disbursers_MS"
   devtools:
     add-properties: false
   h2:
     console:
       enabled: true
-      path: /h2
+      path: "/h2"
   profiles:
     include: null
-    active: ${ENVIRONMENT}
+    active: "${ENVIRONMENT}"
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: "health,prometheus"
   endpoint:
     health:
-      show-details: always
+      show-details: "always"
+      probes:
+        enabled: true
   health:
     livenessstate:
       enabled: true
     readinessstate:
       enabled: true
+cache:
+  expirationTime: "${CACHE_EXPIRATION_TIME}"
+  maximumSize: "${CACHE_MAXIMUM_SIZE}"
+adapter:
+  sqs:
+    region: ${REGION_NAME}
+    queueUrl: ${QUEUE_URL}
+aws:
+  region: ${REGION_NAME}
+  dynamodb:
+    tableName: "${DYNAMODB_TABLE_NAME}"
+    indexName: "${DYNAMODB_GSI_NAME}"
