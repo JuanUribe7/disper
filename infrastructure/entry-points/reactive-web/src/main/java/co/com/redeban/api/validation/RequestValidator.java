@@ -24,7 +24,7 @@ public class RequestValidator {
                                                        .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                                                        .collect(Collectors.joining(", "));
       throw new CustomException(CustomResponses.BASIC_VALIDATION_ERROR.getHttpStatus(),
-                                CustomResponses.BASIC_VALIDATION_ERROR.getCustomStatusCode(),
+                                CustomResponses.BASIC_VALIDATION_ERROR.getResponseCode(),
                                 constraintsViolationsMessages);
     }
     return object;

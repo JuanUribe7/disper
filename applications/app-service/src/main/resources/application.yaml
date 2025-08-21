@@ -38,4 +38,3 @@ aws:
   region: ${REGION_NAME}
   dynamodb:
     tableName: "${DYNAMODB_TABLE_NAME}"
-    indexName: "${DYNAMODB_GSI_NAME}"

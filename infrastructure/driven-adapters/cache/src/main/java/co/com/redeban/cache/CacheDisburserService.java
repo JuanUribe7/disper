@@ -14,12 +14,12 @@ public class CacheDisburserService implements CacheGateway {
   private final Cache<String, Disburser> cache;
 
   @Override
-  public Optional<Disburser> get(String key) {
-    return Optional.ofNullable(cache.getIfPresent(key));
+  public Optional<Disburser> get(String digitalToken) {
+    return Optional.ofNullable(cache.getIfPresent(digitalToken));
   }
 
   @Override
-  public void put(String key, Disburser disburser) {
-    cache.put(key, disburser);
+  public void put(String digitalToken, Disburser disburser) {
+    cache.put(digitalToken, disburser);
   }
 }

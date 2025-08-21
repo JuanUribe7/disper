@@ -8,11 +8,10 @@ import lombok.experimental.UtilityClass;
 public class DisbursementMessageMapper {
   public static DisbursementMessageDTO toDisbursementMessageDTO(DisbursementMessage message) {
     return DisbursementMessageDTO.builder()
-        .uniqueCode(message.getUniqueCode())
-        .sourceAccount(message.getSourceAccount())
-        .destinationAccount(message.getDestinationAccount())
-        .amount(message.getAmount())
-        .key(message.getKey())
-        .build();
+                                 .reqId(message.getReqId())
+                                 .transactionId(message.getTransactionId())
+                                 .debtor(message.getDebtor())
+                                 .creditor(message.getCreditor())
+                                 .build();
   }
 }

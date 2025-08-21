@@ -36,7 +36,7 @@ public class GlobalExceptionHandler extends AbstractErrorWebExceptionHandler {
   private Mono<ServerResponse> customErrorResponse(ServerRequest request) {
     Map<String, Object> errorMap = this.getErrorAttributes(request, ErrorAttributeOptions.defaults());
     Integer statusCode = (Integer) Optional.ofNullable(errorMap.get("status")).orElse(HttpStatus.INTERNAL_SERVER_ERROR.value());
-    //errorMap.remove("status");
+    errorMap.remove("status");
     HttpStatus status = HttpStatus.resolve(statusCode);
     return ServerResponse.status(status != null ? status : HttpStatus.INTERNAL_SERVER_ERROR)
                          .contentType(MediaType.APPLICATION_JSON)

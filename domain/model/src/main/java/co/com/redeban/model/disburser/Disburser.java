@@ -1,4 +1,5 @@
 package co.com.redeban.model.disburser;
+import co.com.redeban.model.util.SensitiveMasking;
 import lombok.*;
 
 @NoArgsConstructor
@@ -6,13 +7,32 @@ import lombok.*;
 @Builder(toBuilder = true)
 @Getter
 @Setter
-@ToString
-public class Disburser {
+public class Disburser implements SensitiveMasking {
+  private String name;
   private String nit;
-  private String uniqueCode;
-  private String bankAccountNumber;
-  private String bankName;
-  private String merchantName;
-  private String email;
-  private String key;
+  private String digitalToken;
+  private Contact contact;
+  private Account account;
+  private Boolean isActive;
+
+  @Override
+  public String toString() {
+    return "Disburser{" +
+        "name='" + name + '\'' +
+        ", nit='" + maskString(nit) + '\'' +
+        ", digitalToken='" + maskString(digitalToken, 18) + '\'' +
+        ", contact=" + (contact != null ? contact.toString() : "null") +
+        ", account=" + (account != null ? account.toString() : "null") +
+        ", isActive=" + isActive +
+        '}';
+  }
+
+  public Boolean validate() {
+    return (this.name != null && !this.name.isEmpty()) &&
+        (this.nit != null && !this.nit.isEmpty()) &&
+        (this.digitalToken != null && !this.digitalToken.isEmpty()) &&
+        (this.contact != null && this.contact.validate()) &&
+        (this.account != null && this.account.validate()) &&
+        (this.isActive != null) && this.isActive;
+  }
 }

@@ -9,10 +9,14 @@ public class DisbursementMapper {
 
   public static Disbursement toDomain(DisbursementValidateRequestDTO disbursementValidateRequestDto) {
     return Disbursement.builder()
-                       .key(disbursementValidateRequestDto.getKey())
-                       .sourceAccount(disbursementValidateRequestDto.getSourceAccount())
-                       .destinationAccount(disbursementValidateRequestDto.getDestinationAccount())
-                       .amount(disbursementValidateRequestDto.getAmount())
+                       .digitalToken(disbursementValidateRequestDto.getDigitalToken())
+                       .nit(disbursementValidateRequestDto.getNit())
+                       .mid(disbursementValidateRequestDto.getMid())
+                       .originDateTime(disbursementValidateRequestDto.getOriginDateTime())
+                       .totalAmount(disbursementValidateRequestDto.getTotalAmount())
+                       .recipients(disbursementValidateRequestDto.getRecipients().stream()
+                                                                 .map(DisbursementRecipientMapper::toDomain)
+                                                                 .toList())
                        .build();
   }
 }
