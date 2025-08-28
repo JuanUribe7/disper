@@ -1,6 +1,7 @@
 package co.com.redeban.config;
 
 import co.com.redeban.model.cache.CacheGateway;
+import co.com.redeban.model.disbursement.gateways.DisbursementRepository;
 import co.com.redeban.model.disbursementmessage.gateways.DisbursementMessageSender;
 import co.com.redeban.model.disburser.gateways.DisburserRepository;
 import co.com.redeban.model.logger.Logger;
@@ -22,7 +23,8 @@ public class UseCasesConfig {
   public DisburserUseCase disburserUseCase(DisburserRepository disburserRepository,
                                            DisbursementMessageSender disbursementMessageSender,
                                            CacheGateway cacheGateway,
-                                           Logger logger) {
-    return new DisburserUseCase(disburserRepository, disbursementMessageSender, cacheGateway, logger);
+                                           Logger logger,
+                                           DisbursementRepository disbursementRepository) {
+    return new DisburserUseCase(disburserRepository, disbursementRepository, disbursementMessageSender, cacheGateway, logger);
   }
 }

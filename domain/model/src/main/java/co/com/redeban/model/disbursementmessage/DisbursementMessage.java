@@ -7,8 +7,15 @@ import lombok.*;
 @Getter
 @Setter
 public class DisbursementMessage {
-  private String reqId;
+  private String requestId;
   private String transactionId;
+  private String originDateTime;
+  private String dispersionDateTime;
+  private String dispersionReference;
+  private String createdAtDateTime;
+  private Long sprintNumberOfTransactions;
+  private String origin;
+  private String xForwardedFor;
   private Debtor debtor;
   private Creditor creditor;
 }

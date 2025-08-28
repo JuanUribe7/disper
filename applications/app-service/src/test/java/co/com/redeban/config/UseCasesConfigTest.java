@@ -1,6 +1,7 @@
 package co.com.redeban.config;
 
 import co.com.redeban.model.cache.CacheGateway;
+import co.com.redeban.model.disbursement.gateways.DisbursementRepository;
 import co.com.redeban.model.disbursementmessage.gateways.DisbursementMessageSender;
 import co.com.redeban.model.disburser.gateways.DisburserRepository;
 import co.com.redeban.model.logger.Logger;
@@ -54,6 +55,11 @@ public class UseCasesConfigTest {
     @Bean
     public Logger logger() {
       return mock(Logger.class);
+    }
+
+    @Bean
+    public DisbursementRepository disbursementRepository() {
+      return mock(DisbursementRepository.class);
     }
   }
 

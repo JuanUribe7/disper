@@ -26,7 +26,6 @@ public class DisburserDynamoDBAdapter implements DisburserRepository {
 
   private final DynamoDbAsyncTable<DisburserNameEntity> nameSortKey;
   private final DynamoDbAsyncTable<DisburserDigitalTokenEntity> tokenSortKey;
-
   public DisburserDynamoDBAdapter(DynamoDbEnhancedAsyncClient connectionFactory,
                                   @Value("${aws.dynamodb.tableName}") String tableName) {
     this.nameSortKey = connectionFactory.table(tableName, TableSchema.fromBean(DisburserNameEntity.class));
@@ -36,7 +35,6 @@ public class DisburserDynamoDBAdapter implements DisburserRepository {
   @Override
   public Mono<Disburser> findByNitAndDigitalToken(String nit, String digitalToken) {
     String digitalTokenSortKey = DIGITAL_TOKEN_PREFIX + digitalToken;
-
     Mono<DisburserNameEntity> nameMono = findNameEntity(nit);
 
     Mono<DisburserDigitalTokenEntity> tokenMono = Mono.fromFuture(

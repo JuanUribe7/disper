@@ -26,7 +26,7 @@ public class SQSSender implements DisbursementMessageSender {
   public Mono<String> send(DisbursementMessage message) {
     return Mono.fromCallable(() -> {
                   DisbursementMessageDTO messageDTO = DisbursementMessageMapper.toDisbursementMessageDTO(message);
-                  return buildRequest(jacksonMapper.writeValueAsString(messageDTO), message.getReqId());
+                      return buildRequest(jacksonMapper.writeValueAsString(messageDTO), message.getRequestId());
                 })
                 .flatMap(request -> Mono.fromFuture(client.sendMessage(request)))
                 .doOnNext(response -> log.debug("Message sent {}", response.messageId()))

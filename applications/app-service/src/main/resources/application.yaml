@@ -12,6 +12,8 @@ spring:
   profiles:
     include: null
     active: "${ENVIRONMENT}"
+app:
+  timezone: "${APP_TIMEZONE:America/Bogota}"
 management:
   endpoints:
     web:
@@ -37,4 +39,6 @@ adapter:
 aws:
   region: ${REGION_NAME}
   dynamodb:
-    tableName: "${DYNAMODB_TABLE_NAME}"
+    disbursersTableName: "${DISBURSERS_TABLE_NAME}"
+    disbursementsTableName: "${DISBURSEMENTS_TABLE_NAME}"
+    logTableName: "${DYNAMODB_LOG_TABLE_NAME}"

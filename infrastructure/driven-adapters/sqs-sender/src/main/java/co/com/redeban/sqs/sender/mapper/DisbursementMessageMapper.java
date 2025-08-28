@@ -8,8 +8,15 @@ import lombok.experimental.UtilityClass;
 public class DisbursementMessageMapper {
   public static DisbursementMessageDTO toDisbursementMessageDTO(DisbursementMessage message) {
     return DisbursementMessageDTO.builder()
-                                 .reqId(message.getReqId())
+                                 .requestId(message.getRequestId())
                                  .transactionId(message.getTransactionId())
+                                 .createdAtDateTime(message.getCreatedAtDateTime())
+                                 .originDateTime(message.getOriginDateTime())
+                                 .dispersionDateTime(message.getDispersionDateTime())
+                                 .dispersionReference(message.getDispersionReference())
+                                 .sprintNumberOfTransactions(message.getSprintNumberOfTransactions())
+                                 .xForwardedFor(String.valueOf(message.getXForwardedFor()))
+                                 .origin(String.valueOf(message.getOrigin()))
                                  .debtor(message.getDebtor())
                                  .creditor(message.getCreditor())
                                  .build();

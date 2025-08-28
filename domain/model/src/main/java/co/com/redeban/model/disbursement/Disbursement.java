@@ -16,21 +16,34 @@ public class Disbursement implements SensitiveMasking {
   private String nit;
   private String mid;
   private String originDateTime;
+  private String createdAtDateTime;
+  private String dispersionDateTime;
+  private String dispersionReference;
+  private Long sprintNumberOfTransactions;
+  private String xForwardedFor;
+  private String origin;
   private BigDecimal totalAmount;
   private List<DisbursementRecipient> recipients;
 
   @Override
   public String toString() {
     return "Disbursement{" +
-        "digitalToken='" + maskString(digitalToken, 18) + '\'' +
-        ", mid='" + maskString(mid) + '\'' +
-        ", nit='" + nit + '\'' +
-        ", originDateTime='" + originDateTime + '\'' +
-        ", totalAmount=" + maskString(totalAmount != null ? totalAmount.toString() : null) +
-        ", recipients=" + (recipients != null ?
-                           recipients.stream()
-                                     .map(recipient -> recipient != null ? recipient.toString() : "null")
-                                     .toList() : "null") +
-        '}';
+            "digitalToken='" + maskString(digitalToken, 18) + '\'' +
+            ", mid='" + maskString(mid) + '\'' +
+            ", nit='" + nit + '\'' +
+            ", originDateTime='" + originDateTime + '\'' +
+            ", dispersionDateTime='" + dispersionDateTime + '\'' +
+            ", dispersionReference='" + dispersionReference + '\'' +
+            ", sprintNumberOfTransactions='" + sprintNumberOfTransactions + '\'' +
+            ", totalAmount=" + maskString(totalAmount != null ? totalAmount.toString() : null) +
+            ", X-Forwarded-For='" + maskString(xForwardedFor) + '\'' +
+            ", Origin='" + maskString(origin) + '\'' +
+            ", recipients=" + (recipients != null ?
+            recipients.stream()
+                    .map(recipient -> recipient != null ? recipient.toString() : "null")
+                    .toList() : "null") +
+            '}';
   }
+
+
 }

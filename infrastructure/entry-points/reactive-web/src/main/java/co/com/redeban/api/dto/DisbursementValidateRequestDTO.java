@@ -25,6 +25,12 @@ public class DisbursementValidateRequestDTO {
   private String mid;
   @NotBlank(message = "originDateTime is required")
   private String originDateTime;
+  @NotNull
+  private String dispersionDateTime;
+  @NotNull
+  private String dispersionReference;
+  @NotNull
+  private Long sprintNumberOfTransactions;
   @NotNull(message = "totalAmount is required")
   @Positive(message = "totalAmount must be positive")
   private BigDecimal totalAmount;

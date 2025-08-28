@@ -1,9 +1,11 @@
 package co.com.redeban.api;
 
+import co.com.redeban.api.config.AppProperties;
 import co.com.redeban.api.dto.DisbursementValidateRequestDTO;
 import co.com.redeban.api.dto.DisbursementValidateResponseDTO;
 import co.com.redeban.api.exceptionhandler.CustomResponses;
 import co.com.redeban.api.mapper.DisbursementMapper;
+import co.com.redeban.api.util.DateTimeUtils;
 import co.com.redeban.api.validation.RequestValidator;
 import co.com.redeban.usecase.disburser.DisburserUseCase;
 import co.com.redeban.usecase.disburser.exception.FatalException;
@@ -19,18 +21,26 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
-
 @Component
 @RequiredArgsConstructor
 public class Handler {
 private final DisburserUseCase disburserUseCase;
 private final RequestValidator requestValidator;
+private final AppProperties appProperties;
 
   public Mono<ServerResponse> validateDisburserInfo(ServerRequest serverRequest) {
+      String createdAtTime = DateTimeUtils.nowLocalIsoMillis(appProperties.getTimezone());
+      String xForwardedFor = serverRequest.headers().firstHeader("X-Forwarded-For");
+      String origin= serverRequest.headers().firstHeader("Origin");
     return serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)
                         .switchIfEmpty(Mono.error(new FatalException(400, "BAD_REQUEST", "Request body is empty")))
                         .doOnNext(requestValidator::validate)
                         .map(DisbursementMapper::toDomain)
+                        .doOnNext(domain -> {
+                          domain.setXForwardedFor(xForwardedFor);
+                          domain.setOrigin(origin);
+                          domain.setCreatedAtDateTime(createdAtTime);
+                        })
                         .flatMap(disburserUseCase::sendDisbursement)
                         .flatMap(result -> {
                           CustomResponses responseType = getCustomResponses(result);

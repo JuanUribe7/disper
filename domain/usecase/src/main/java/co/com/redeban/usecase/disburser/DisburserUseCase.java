@@ -2,6 +2,7 @@ package co.com.redeban.usecase.disburser;
 
 import co.com.redeban.model.cache.CacheGateway;
 import co.com.redeban.model.disbursement.Disbursement;
+import co.com.redeban.model.disbursement.gateways.DisbursementRepository;
 import co.com.redeban.model.disbursementmessage.Creditor;
 import co.com.redeban.model.disbursementmessage.Debtor;
 import co.com.redeban.model.disbursementmessage.DisbursementMessage;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DisburserUseCase {
   private final DisburserRepository disburserRepository;
+  private final DisbursementRepository dispersionRepository;
   private final DisbursementMessageSender disbursementMessageSender;
   private final CacheGateway cacheGateway;
   private final Logger logger;
@@ -68,7 +70,8 @@ public class DisburserUseCase {
           return validateDisburserInfo(disbursement, disburser)
               .flatMap(valid -> {
                 if (Boolean.TRUE.equals(valid)) {
-                  return processRecipients(disbursement, disburser, disbursementId);
+                    return saveDispersionRecord(disbursement, disburser)
+                            .then(processRecipients(disbursement, disburser, disbursementId));
                 } else {
                   logger.error("Validation failed for disbursement: {}", disbursementId);
                   return Mono.error(new DisbursementInvalidException(
@@ -79,14 +82,17 @@ public class DisburserUseCase {
               });
         });
   }
+    private Mono<Void> saveDispersionRecord(Disbursement disbursement, Disburser disburser) {
+        return dispersionRepository.save(disbursement, disburser);
+    }
 
   private Mono<Tuple2<RecipientResult, RecipientError>> processRecipient(
-      DisbursementRecipient recipient, Disburser disburser, String disbursementId) {
+      DisbursementRecipient recipient, Disburser disburser, String disbursementId,Disbursement disbursement) {
 
     return validateRecipient(recipient)
         .flatMap(validationResult -> {
           if (validationResult.isValid()) {
-            return processValidRecipient(recipient, disburser, disbursementId)
+            return processValidRecipient(recipient, disburser, disbursementId, disbursement)
                 .map(messageId -> {
                   RecipientResult success = new RecipientResult(
                       recipient.getTransactionId(),
@@ -149,7 +155,7 @@ public class DisburserUseCase {
                                                          .toList();
 
     return Flux.fromIterable(recipients)
-               .flatMap(recipient -> processRecipient(recipient, disburser, disbursementId))
+               .flatMap(recipient -> processRecipient(recipient, disburser, disbursementId, disbursement))
                .collectList()
                .map(results -> {
                  List<RecipientResult> successfulRecipients = new ArrayList<>();
@@ -182,10 +188,19 @@ public class DisburserUseCase {
                .doOnSuccess(result -> logger.info("Completed processing all recipients for disbursement: {}", disbursementId));
   }
 
-  private Mono<String> processValidRecipient(DisbursementRecipient recipient, Disburser disburser, String disbursementId) {
-    DisbursementMessage message = DisbursementMessage.builder()
-                                                     .reqId(disbursementId)
+  private Mono<String> processValidRecipient(DisbursementRecipient recipient, Disburser disburser, String disbursementId, Disbursement disbursement) {
+
+      DisbursementMessage message = DisbursementMessage.builder()
+                                                     .requestId(disbursementId)
                                                      .transactionId(recipient.getTransactionId())
+                                                     .originDateTime(disbursement.getOriginDateTime())
+                                                     .dispersionDateTime(disbursement.getDispersionDateTime())
+                                                     .createdAtDateTime(disbursement.getCreatedAtDateTime())
+                                                     .dispersionReference(disbursement.getDispersionReference())
+                                                     .sprintNumberOfTransactions(disbursement.getSprintNumberOfTransactions())
+                                                     .origin(disbursement.getOrigin())
+                                                     .xForwardedFor(disbursement.getXForwardedFor())
+
                                                      .debtor(
                                                          Debtor.builder()
                                                                .name(disburser.getName())
