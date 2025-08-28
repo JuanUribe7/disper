@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 public class Creditor {
   private String serial;
   private String key;
+  private String currency;
   private BigDecimal amount;
   private BigDecimal taxRate;
+  private BigDecimal tip;
 }

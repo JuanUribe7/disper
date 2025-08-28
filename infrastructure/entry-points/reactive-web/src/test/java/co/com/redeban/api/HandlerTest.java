@@ -168,8 +168,8 @@ class HandlerTest {
     Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
 
     StepVerifier.create(result)
-                .expectErrorMatches(error -> 
-                    error instanceof FatalException && 
+                .expectErrorMatches(error ->
+                    error instanceof FatalException &&
                     ((FatalException) error).getHttpStatus().equals(400) &&
                     error.getMessage().equals("Request body is empty"))
                 .verify();
@@ -224,7 +224,7 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement -> 
+    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getXForwardedFor().equals("10.0.0.1") &&
         disbursement.getOrigin().equals("https://example.com")
     ));
@@ -250,7 +250,7 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement -> 
+    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getXForwardedFor() == null &&
         disbursement.getOrigin() == null
     ));
@@ -275,7 +275,7 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement -> 
+    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getCreatedAtDateTime() != null &&
         disbursement.getCreatedAtDateTime().matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}")
     ));
@@ -358,15 +358,19 @@ class HandlerTest {
     DisbursementRecipientRequestDTO recipient1 = DisbursementRecipientRequestDTO.builder()
                                                                                 .serial("001")
                                                                                 .key("@key1")
+                                                                                 .currency("COP")
                                                                                 .amount(new BigDecimal("100.00"))
                                                                                 .taxRate(new BigDecimal("10.00"))
+                                                                                .tip(new BigDecimal("2.00"))
                                                                                 .build();
 
     DisbursementRecipientRequestDTO recipient2 = DisbursementRecipientRequestDTO.builder()
                                                                                 .serial("002")
                                                                                 .key("@key2")
+                                                                                .currency("COP")
                                                                                 .amount(new BigDecimal("200.00"))
                                                                                 .taxRate(new BigDecimal("10.00"))
+                                                                                .tip(new BigDecimal("2.00"))
                                                                                 .build();
 
     DisbursementValidateRequestDTO requestDTO = new DisbursementValidateRequestDTO();

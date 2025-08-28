@@ -31,44 +31,44 @@ class RouterRestTest {
     }
 
     @Test
-    void routerFunction_shouldRoutePOSTRequestToDisbursements_whenValidRequest() {
+    void routerFunction_shouldRoutePOSTRequestTopayouts_whenValidRequest() {
         when(handler.validateDisburserInfo(any())).thenReturn(
             ServerResponse.ok().bodyValue("Success")
         );
 
         webTestClient
             .post()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isOk();
     }
 
     @Test
-    void routerFunction_shouldReturn405_whenGETRequestToDisbursements() {
+    void routerFunction_shouldReturn405_whenGETRequestTopayouts() {
         webTestClient
             .get()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isEqualTo(404);
     }
 
     @Test
-    void routerFunction_shouldReturn405_whenPUTRequestToDisbursements() {
+    void routerFunction_shouldReturn405_whenPUTRequestTopayouts() {
         webTestClient
             .put()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isEqualTo(404);
     }
 
     @Test
-    void routerFunction_shouldReturn405_whenDELETERequestToDisbursements() {
+    void routerFunction_shouldReturn405_whenDELETERequestTopayouts() {
         webTestClient
             .delete()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isEqualTo(404);
@@ -85,24 +85,24 @@ class RouterRestTest {
     }
 
     @Test
-    void routerFunction_shouldReturn404_whenPOSTRequestToDisbursementsWithSubpath() {
+    void routerFunction_shouldReturn404_whenPOSTRequestTopayoutsWithSubpath() {
         webTestClient
             .post()
-            .uri("/disbursements/subpath")
+            .uri("/payouts/subpath")
             .exchange()
             .expectStatus()
             .isNotFound();
     }
 
     @Test
-    void routerFunction_shouldCallHandlerValidateDisburserInfo_whenPOSTToDisbursements() {
+    void routerFunction_shouldCallHandlerValidateDisburserInfo_whenPOSTTopayouts() {
         when(handler.validateDisburserInfo(any())).thenReturn(
             ServerResponse.accepted().bodyValue("Accepted")
         );
 
         webTestClient
             .post()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isAccepted();
@@ -116,7 +116,7 @@ class RouterRestTest {
 
         webTestClient
             .post()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .is5xxServerError();
@@ -130,7 +130,7 @@ class RouterRestTest {
 
         webTestClient
             .post()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .isBadRequest();
@@ -144,7 +144,7 @@ class RouterRestTest {
 
         webTestClient
             .post()
-            .uri("/disbursements")
+            .uri("/payouts")
             .exchange()
             .expectStatus()
             .is5xxServerError();
