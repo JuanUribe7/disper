@@ -34,11 +34,11 @@ cache:
   maximumSize: "${CACHE_MAXIMUM_SIZE}"
 adapter:
   sqs:
-    region: ${REGION_NAME}
-    queueUrl: ${QUEUE_URL}
+    region: "${REGION_NAME}"
+    queueUrl: "${QUEUE_URL}"
 aws:
-  region: ${REGION_NAME}
+  region: "${REGION_NAME}"
   dynamodb:
-    disbursersTableName: "${DISBURSERS_TABLE_NAME}"
-    disbursementsTableName: "${DISBURSEMENTS_TABLE_NAME}"
-    logTableName: "${DYNAMODB_LOG_TABLE_NAME}"
+    payersTableName: "${PAYERS_TABLE_NAME}"
+    payoutsTableName: "${PAYOUTS_TABLE_NAME}"
+    transactionsTableName: "${TRANSACTIONS_TABLE_NAME}"
