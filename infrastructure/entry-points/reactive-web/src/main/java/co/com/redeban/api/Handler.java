@@ -1,15 +1,15 @@
 package co.com.redeban.api;
 
 import co.com.redeban.api.config.AppProperties;
-import co.com.redeban.api.dto.DisbursementValidateRequestDTO;
-import co.com.redeban.api.dto.DisbursementValidateResponseDTO;
+import co.com.redeban.api.dto.PayoutValidateRequestDTO;
+import co.com.redeban.api.dto.PayoutValidateResponseDTO;
 import co.com.redeban.api.exceptionhandler.CustomResponses;
-import co.com.redeban.api.mapper.DisbursementMapper;
+import co.com.redeban.api.mapper.PayoutMapper;
 import co.com.redeban.api.util.DateTimeUtils;
 import co.com.redeban.api.validation.RequestValidator;
-import co.com.redeban.usecase.disburser.DisburserUseCase;
-import co.com.redeban.usecase.disburser.exception.FatalException;
-import co.com.redeban.usecase.disburser.util.Constants;
+import co.com.redeban.usecase.payer.PayerUseCase;
+import co.com.redeban.usecase.payer.exception.FatalException;
+import co.com.redeban.usecase.payer.util.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -24,29 +24,29 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class Handler {
-private final DisburserUseCase disburserUseCase;
+private final PayerUseCase payerUseCase;
 private final RequestValidator requestValidator;
 private final AppProperties appProperties;
 
-  public Mono<ServerResponse> validateDisburserInfo(ServerRequest serverRequest) {
+  public Mono<ServerResponse> validatePayerInfo(ServerRequest serverRequest) {
       String createdAtTime = DateTimeUtils.nowLocalIsoMillis(appProperties.getTimezone());
       String xForwardedFor = serverRequest.headers().firstHeader("X-Forwarded-For");
       String origin= serverRequest.headers().firstHeader("Origin");
-    return serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)
+    return serverRequest.bodyToMono(PayoutValidateRequestDTO.class)
                         .switchIfEmpty(Mono.error(new FatalException(400, "BAD_REQUEST", "Request body is empty")))
                         .doOnNext(requestValidator::validate)
-                        .map(DisbursementMapper::toDomain)
+                        .map(PayoutMapper::toDomain)
                         .doOnNext(domain -> {
                           domain.setXForwardedFor(xForwardedFor);
                           domain.setOrigin(origin);
                           domain.setCreatedAtDateTime(createdAtTime);
                         })
-                        .flatMap(disburserUseCase::sendDisbursement)
+                        .flatMap(payerUseCase::sendDisbursement)
                         .flatMap(result -> {
                           CustomResponses responseType = getCustomResponses(result);
 
-                          List<DisbursementValidateResponseDTO.Data> dataList = result.getSuccessfulRecipients().stream()
-                                                                                      .map(success -> DisbursementValidateResponseDTO.Data.builder()
+                          List<PayoutValidateResponseDTO.Data> dataList = result.getSuccessfulRecipients().stream()
+                                                                                      .map(success -> PayoutValidateResponseDTO.Data.builder()
                                                                                                                                           .serial(success.getSerial())
                                                                                                                                           .key(success.getKey())
                                                                                                                                           .amount(success.getAmount())
@@ -55,10 +55,10 @@ private final AppProperties appProperties;
                                                                                                                                           .build())
                                                                                       .toList();
 
-                          List<DisbursementValidateResponseDTO.Error> errorList =
+                          List<PayoutValidateResponseDTO.Error> errorList =
                               result.getFailedRecipients().isEmpty() ? null :
                               result.getFailedRecipients().stream()
-                                    .map(error -> DisbursementValidateResponseDTO.Error.builder()
+                                    .map(error -> PayoutValidateResponseDTO.Error.builder()
                                                                                                     .serial(error.getSerial())
                                                                                                     .key(error.getKey())
                                                                                                     .amount(error.getAmount())
@@ -68,7 +68,7 @@ private final AppProperties appProperties;
                                                                                                     .build())
                                     .collect(Collectors.toList());
 
-                          DisbursementValidateResponseDTO responseDTO = DisbursementValidateResponseDTO.builder()
+                          PayoutValidateResponseDTO responseDTO = PayoutValidateResponseDTO.builder()
                                                                                                        .responseCode(responseType.getResponseCode())
                                                                                                        .message(responseType.getMessage())
                                                                                                        .data(dataList)
@@ -84,7 +84,7 @@ private final AppProperties appProperties;
                         });
   }
 
-  private CustomResponses getCustomResponses(DisburserUseCase.DisbursementResult result) {
+  private CustomResponses getCustomResponses(PayerUseCase.DisbursementResult result) {
     CustomResponses responseType;
     if (result.getStatus().equals(Constants.STATUS_SUCCESS)) {
       responseType = CustomResponses.DISBURSEMENT_SUCCESS;

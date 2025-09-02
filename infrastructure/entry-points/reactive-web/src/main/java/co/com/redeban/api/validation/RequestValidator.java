@@ -1,7 +1,7 @@
 package co.com.redeban.api.validation;
 
 import co.com.redeban.api.exceptionhandler.CustomResponses;
-import co.com.redeban.usecase.disburser.exception.CustomException;
+import co.com.redeban.usecase.payer.exception.CustomException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;

@@ -32,7 +32,7 @@ class RouterRestTest {
 
     @Test
     void routerFunction_shouldRoutePOSTRequestTopayouts_whenValidRequest() {
-        when(handler.validateDisburserInfo(any())).thenReturn(
+        when(handler.validatePayerInfo(any())).thenReturn(
             ServerResponse.ok().bodyValue("Success")
         );
 
@@ -95,8 +95,8 @@ class RouterRestTest {
     }
 
     @Test
-    void routerFunction_shouldCallHandlerValidateDisburserInfo_whenPOSTTopayouts() {
-        when(handler.validateDisburserInfo(any())).thenReturn(
+    void routerFunction_shouldCallHandlerValidatePayerInfo_whenPOSTTopayouts() {
+        when(handler.validatePayerInfo(any())).thenReturn(
             ServerResponse.accepted().bodyValue("Accepted")
         );
 
@@ -110,7 +110,7 @@ class RouterRestTest {
 
     @Test
     void routerFunction_shouldHandleHandlerError_whenHandlerThrowsException() {
-        when(handler.validateDisburserInfo(any())).thenReturn(
+        when(handler.validatePayerInfo(any())).thenReturn(
             Mono.error(new RuntimeException("Handler error"))
         );
 
@@ -124,7 +124,7 @@ class RouterRestTest {
 
     @Test
     void routerFunction_shouldReturnBadRequest_whenHandlerReturnsBadRequest() {
-        when(handler.validateDisburserInfo(any())).thenReturn(
+        when(handler.validatePayerInfo(any())).thenReturn(
             ServerResponse.badRequest().bodyValue("Bad Request")
         );
 
@@ -138,7 +138,7 @@ class RouterRestTest {
 
     @Test
     void routerFunction_shouldReturnInternalServerError_whenHandlerReturnsInternalServerError() {
-        when(handler.validateDisburserInfo(any())).thenReturn(
+        when(handler.validatePayerInfo(any())).thenReturn(
             ServerResponse.status(500).bodyValue("Internal Server Error")
         );
 

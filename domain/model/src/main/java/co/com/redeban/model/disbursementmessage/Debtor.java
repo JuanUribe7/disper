@@ -1,6 +1,6 @@
 package co.com.redeban.model.disbursementmessage;
 
-import co.com.redeban.model.disburser.Contact;
+import co.com.redeban.model.payer.Contact;
 import lombok.*;
 
 @NoArgsConstructor

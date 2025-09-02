@@ -1,6 +1,6 @@
 package co.com.redeban.cache.config;
 
-import co.com.redeban.model.disburser.Disburser;
+import co.com.redeban.model.payer.Payer;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ class CacheConfigTest {
     Long maximumSize = 1000L;
     CacheProperties cacheProperties = new CacheProperties(expirationTime, maximumSize);
 
-    Cache<String, Disburser> cache = cacheConfig.disburserCache(cacheProperties);
+    Cache<String, Payer> cache = cacheConfig.payerCache(cacheProperties);
 
     assertNotNull(cache);
   }

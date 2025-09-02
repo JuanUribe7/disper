@@ -1,7 +1,7 @@
 package co.com.redeban.api.validation;
 
-import co.com.redeban.api.dto.DisbursementValidateRequestDTO;
-import co.com.redeban.usecase.disburser.exception.CustomException;
+import co.com.redeban.api.dto.PayoutValidateRequestDTO;
+import co.com.redeban.usecase.payer.exception.CustomException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,10 +32,10 @@ class RequestValidatorTest {
 
   @Test
   void shouldReturnObjectWhenValidationPasses() {
-    DisbursementValidateRequestDTO testObject = new DisbursementValidateRequestDTO();
+    PayoutValidateRequestDTO testObject = new PayoutValidateRequestDTO();
 
     when(validator.validate(testObject)).thenReturn(Collections.emptySet());
-    DisbursementValidateRequestDTO result = requestValidator.validate(testObject);
+    PayoutValidateRequestDTO result = requestValidator.validate(testObject);
 
     assertNotNull(result);
     verify(validator).validate(testObject);
@@ -43,15 +43,15 @@ class RequestValidatorTest {
 
   @Test
   void shouldThrowCustomExceptionWhenValidationFails() {
-    DisbursementValidateRequestDTO testObject = new DisbursementValidateRequestDTO();
+    PayoutValidateRequestDTO testObject = new PayoutValidateRequestDTO();
 
     @SuppressWarnings("unchecked")
-    ConstraintViolation<DisbursementValidateRequestDTO> violation = mock(ConstraintViolation.class);
+    ConstraintViolation<PayoutValidateRequestDTO> violation = mock(ConstraintViolation.class);
     when(violation.getPropertyPath()).thenReturn(mock(jakarta.validation.Path.class));
     when(violation.getPropertyPath().toString()).thenReturn("field");
     when(violation.getMessage()).thenReturn("must not be null");
 
-    Set<ConstraintViolation<DisbursementValidateRequestDTO>> violations = new HashSet<>();
+    Set<ConstraintViolation<PayoutValidateRequestDTO>> violations = new HashSet<>();
     violations.add(violation);
 
     when(validator.validate(testObject)).thenReturn(violations);

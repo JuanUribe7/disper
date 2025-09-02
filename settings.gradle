@@ -12,7 +12,7 @@ buildCache {
     }
 }
 
-rootProject.name = 'Dispersiones_disbursers_MS'
+rootProject.name = 'Dispersiones_payers_MS'
 
 include ':app-service'
 include ':model'
@@ -32,3 +32,9 @@ project(':cache').projectDir = file('./infrastructure/driven-adapters/cache')
 project(':sqs-sender').projectDir = file('./infrastructure/driven-adapters/sqs-sender')
 project(':dynamo-db').projectDir = file('./infrastructure/driven-adapters/dynamo-db')
 project(':metrics').projectDir = file('./infrastructure/helpers/metrics')
+include ':metrics'
+project(':metrics').projectDir = file('./infrastructure/helpers/metrics')
+include ':s3-repository'
+project(':s3-repository').projectDir = file('./infrastructure/driven-adapters/s3-repository')
+include ':sqs-listener'
+project(':sqs-listener').projectDir = file('./infrastructure/entry-points/sqs-listener')

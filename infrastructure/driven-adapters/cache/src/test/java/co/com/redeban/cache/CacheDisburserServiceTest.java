@@ -1,6 +1,7 @@
 package co.com.redeban.cache;
 
-import co.com.redeban.model.disburser.Disburser;
+
+import co.com.redeban.model.payer.Payer;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,13 +14,13 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class CacheDisburserServiceTest {
+class CachePayerServiceTest {
 
   @Mock
-  private Cache<String, Disburser> cache;
+  private Cache<String, Payer> cache;
 
   @InjectMocks
-  private CacheDisburserService cacheDisburserService;
+  private CachePayerService cachePayerService;
 
   @BeforeEach
   void setUp() {
@@ -31,33 +32,33 @@ class CacheDisburserServiceTest {
     String key = "nonExistentKey";
     when(cache.getIfPresent(key)).thenReturn(null);
 
-    Optional<Disburser> result = cacheDisburserService.get(key);
+    Optional<Payer> result = cachePayerService.get(key);
 
     assertTrue(result.isEmpty());
     verify(cache).getIfPresent(key);
   }
 
   @Test
-  void shouldReturnDisburserWhenKeyInCache() {
+  void shouldReturnPayerWhenKeyInCache() {
     String key = "existingKey";
-    Disburser disburser = mock(Disburser.class);
-    when(cache.getIfPresent(key)).thenReturn(disburser);
+    Payer payer = mock(Payer.class);
+    when(cache.getIfPresent(key)).thenReturn(payer);
 
-    Optional<Disburser> result = cacheDisburserService.get(key);
+    Optional<Payer> result = cachePayerService.get(key);
 
     assertTrue(result.isPresent());
-    assertEquals(disburser, result.get());
+    assertEquals(payer, result.get());
     verify(cache).getIfPresent(key);
   }
 
   @Test
-  void shouldPutDisburserInCache() {
+  void shouldPutPayerInCache() {
     String key = "key";
-    Disburser disburser = mock(Disburser.class);
+    Payer payer = mock(Payer.class);
 
-    cacheDisburserService.put(key, disburser);
+    cachePayerService.put(key, payer);
 
-    verify(cache).put(key, disburser);
+    verify(cache).put(key, payer);
   }
 
 }

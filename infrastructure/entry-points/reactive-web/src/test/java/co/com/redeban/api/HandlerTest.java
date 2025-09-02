@@ -1,14 +1,14 @@
 package co.com.redeban.api;
 
 import co.com.redeban.api.config.AppProperties;
-import co.com.redeban.api.dto.DisbursementRecipientRequestDTO;
-import co.com.redeban.api.dto.DisbursementValidateRequestDTO;
+import co.com.redeban.api.dto.PayoutRecipientRequestDTO;
+import co.com.redeban.api.dto.PayoutValidateRequestDTO;
 import co.com.redeban.api.validation.RequestValidator;
-import co.com.redeban.model.disbursement.Disbursement;
-import co.com.redeban.usecase.disburser.DisburserUseCase;
-import co.com.redeban.usecase.disburser.exception.CustomException;
-import co.com.redeban.usecase.disburser.exception.FatalException;
-import co.com.redeban.usecase.disburser.util.Constants;
+import co.com.redeban.model.payout.Payout;
+import co.com.redeban.usecase.payer.PayerUseCase;
+import co.com.redeban.usecase.payer.exception.CustomException;
+import co.com.redeban.usecase.payer.exception.FatalException;
+import co.com.redeban.usecase.payer.util.Constants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 class HandlerTest {
 
   @Mock
-  private DisburserUseCase disburserUseCase;
+  private PayerUseCase payerUseCase;
 
   @Mock
   private RequestValidator requestValidator;
@@ -59,15 +59,15 @@ class HandlerTest {
   }
 
   @Test
-  void validateDisburserInfo_shouldReturnSuccessResponse_whenAllRecipientsSucceed() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+  void validatePayerInfo_shouldReturnSuccessResponse_whenAllRecipientsSucceed() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -76,20 +76,20 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(requestValidator, times(1)).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, times(1)).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, times(1)).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, times(1)).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldReturnPartialResponse_whenSomeRecipientsFail() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult partialResult = createPartialResult();
+  void validatePayerInfo_shouldReturnPartialResponse_whenSomeRecipientsFail() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult partialResult = createPartialResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(partialResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(partialResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -98,20 +98,20 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(requestValidator, times(1)).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, times(1)).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, times(1)).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, times(1)).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldReturnFailedResponse_whenAllRecipientsFail() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult failedResult = createFailedResult();
+  void validatePayerInfo_shouldReturnFailedResponse_whenAllRecipientsFail() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult failedResult = createFailedResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(failedResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(failedResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -120,52 +120,52 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(requestValidator, times(1)).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, times(1)).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, times(1)).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, times(1)).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldPropagateValidationException_whenRequestValidatorThrowsException() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
+  void validatePayerInfo_shouldPropagateValidationException_whenRequestValidatorThrowsException() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
     CustomException validationException = new CustomException(400, "VALIDATION_ERROR", "Validation failed");
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    doThrow(validationException).when(requestValidator).validate(any(DisbursementValidateRequestDTO.class));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    doThrow(validationException).when(requestValidator).validate(any(PayoutValidateRequestDTO.class));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectErrorMatches(error -> error.equals(validationException))
                 .verify();
 
-    verify(requestValidator, times(1)).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, never()).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, times(1)).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, never()).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldPropagateUseCaseException_whenDisbursementFails() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
+  void validatePayerInfo_shouldPropagateUseCaseException_whenDisbursementFails() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
     RuntimeException useCaseException = new RuntimeException("Use case error");
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.error(useCaseException));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.error(useCaseException));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectErrorMatches(error -> error.equals(useCaseException))
                 .verify();
 
-    verify(requestValidator, times(1)).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, times(1)).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, times(1)).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, times(1)).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldThrowFatalException_whenRequestBodyIsEmpty() {
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.empty());
+  void validatePayerInfo_shouldThrowFatalException_whenRequestBodyIsEmpty() {
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.empty());
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectErrorMatches(error ->
@@ -174,27 +174,27 @@ class HandlerTest {
                     error.getMessage().equals("Request body is empty"))
                 .verify();
 
-    verify(requestValidator, never()).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, never()).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, never()).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, never()).sendDisbursement(any(Payout.class));
   }
 
   @Test
-  void validateDisburserInfo_shouldHandleEmptyFailedRecipients_inResponseMapping() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult resultWithEmptyErrors = new DisburserUseCase.DisbursementResult(
+  void validatePayerInfo_shouldHandleEmptyFailedRecipients_inResponseMapping() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult resultWithEmptyErrors = new PayerUseCase.DisbursementResult(
         "test-disbursement-id",
         Constants.STATUS_SUCCESS,
         Collections.singletonList(
-            new DisburserUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1")
+            new PayerUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1")
         ),
         Collections.emptyList()
     );
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(resultWithEmptyErrors));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(resultWithEmptyErrors));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -205,17 +205,17 @@ class HandlerTest {
   }
 
   @Test
-  void validateDisburserInfo_shouldSetHeadersCorrectly_whenXForwardedForAndOriginArePresent() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+  void validatePayerInfo_shouldSetHeadersCorrectly_whenXForwardedForAndOriginArePresent() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
     when(headers.firstHeader("X-Forwarded-For")).thenReturn("10.0.0.1");
     when(headers.firstHeader("Origin")).thenReturn("https://example.com");
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -224,24 +224,24 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
+    verify(payerUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getXForwardedFor().equals("10.0.0.1") &&
         disbursement.getOrigin().equals("https://example.com")
     ));
   }
 
   @Test
-  void validateDisburserInfo_shouldSetHeadersToNull_whenXForwardedForAndOriginAreNotPresent() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+  void validatePayerInfo_shouldSetHeadersToNull_whenXForwardedForAndOriginAreNotPresent() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
     when(headers.firstHeader("X-Forwarded-For")).thenReturn(null);
     when(headers.firstHeader("Origin")).thenReturn(null);
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -250,23 +250,23 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
+    verify(payerUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getXForwardedFor() == null &&
         disbursement.getOrigin() == null
     ));
   }
 
   @Test
-  void validateDisburserInfo_shouldSetCreatedAtDateTime_basedOnAppPropertiesTimezone() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+  void validatePayerInfo_shouldSetCreatedAtDateTime_basedOnAppPropertiesTimezone() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
     when(appProperties.getTimezone()).thenReturn("UTC");
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -275,23 +275,23 @@ class HandlerTest {
                 })
                 .verifyComplete();
 
-    verify(disburserUseCase).sendDisbursement(argThat(disbursement ->
+    verify(payerUseCase).sendDisbursement(argThat(disbursement ->
         disbursement.getCreatedAtDateTime() != null &&
         disbursement.getCreatedAtDateTime().matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}")
     ));
   }
 
   @Test
-  void validateDisburserInfo_shouldLogRequestDTO_whenDTOReceived() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
+  void validatePayerInfo_shouldLogRequestDTO_whenDTOReceived() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
     requestDTO.setDispersionDateTime("2025-08-20T15:30:00.000");
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -302,15 +302,15 @@ class HandlerTest {
   }
 
   @Test
-  void validateDisburserInfo_shouldBuildCorrectResponseDTO_withAllFields() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult partialResult = createPartialResult();
+  void validatePayerInfo_shouldBuildCorrectResponseDTO_withAllFields() {
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult partialResult = createPartialResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(partialResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(partialResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -322,14 +322,14 @@ class HandlerTest {
 
   @Test
   void getCustomResponses_shouldReturnDISBURSEMENT_SUCCESS_whenStatusIsSuccess() {
-    DisbursementValidateRequestDTO requestDTO = createValidRequestDTO();
-    DisburserUseCase.DisbursementResult successResult = createSuccessResult();
+    PayoutValidateRequestDTO requestDTO = createValidRequestDTO();
+    PayerUseCase.DisbursementResult successResult = createSuccessResult();
 
-    when(serverRequest.bodyToMono(DisbursementValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
-    when(requestValidator.validate(any(DisbursementValidateRequestDTO.class))).thenReturn(requestDTO);
-    when(disburserUseCase.sendDisbursement(any(Disbursement.class))).thenReturn(Mono.just(successResult));
+    when(serverRequest.bodyToMono(PayoutValidateRequestDTO.class)).thenReturn(Mono.just(requestDTO));
+    when(requestValidator.validate(any(PayoutValidateRequestDTO.class))).thenReturn(requestDTO);
+    when(payerUseCase.sendDisbursement(any(Payout.class))).thenReturn(Mono.just(successResult));
 
-    Mono<ServerResponse> result = handler.validateDisburserInfo(serverRequest);
+    Mono<ServerResponse> result = handler.validatePayerInfo(serverRequest);
 
     StepVerifier.create(result)
                 .expectNextMatches(response -> {
@@ -340,22 +340,22 @@ class HandlerTest {
   }
 
   @Test
-  void validateDisburserInfo_shouldThrowNullPointerException_whenTimezoneIsNull() {
+  void validatePayerInfo_shouldThrowNullPointerException_whenTimezoneIsNull() {
     when(appProperties.getTimezone()).thenReturn(null);
 
     try {
-      handler.validateDisburserInfo(serverRequest);
+      handler.validatePayerInfo(serverRequest);
       fail("Expected NullPointerException to be thrown");
     } catch (NullPointerException e) {
       assertThat(e.getMessage()).contains("id");
     }
 
-    verify(requestValidator, never()).validate(any(DisbursementValidateRequestDTO.class));
-    verify(disburserUseCase, never()).sendDisbursement(any(Disbursement.class));
+    verify(requestValidator, never()).validate(any(PayoutValidateRequestDTO.class));
+    verify(payerUseCase, never()).sendDisbursement(any(Payout.class));
   }
 
-  private DisbursementValidateRequestDTO createValidRequestDTO() {
-    DisbursementRecipientRequestDTO recipient1 = DisbursementRecipientRequestDTO.builder()
+  private PayoutValidateRequestDTO createValidRequestDTO() {
+    PayoutRecipientRequestDTO recipient1 = PayoutRecipientRequestDTO.builder()
                                                                                 .serial("001")
                                                                                 .key("@key1")
                                                                                  .currency("COP")
@@ -364,7 +364,7 @@ class HandlerTest {
                                                                                 .tip(new BigDecimal("2.00"))
                                                                                 .build();
 
-    DisbursementRecipientRequestDTO recipient2 = DisbursementRecipientRequestDTO.builder()
+    PayoutRecipientRequestDTO recipient2 = PayoutRecipientRequestDTO.builder()
                                                                                 .serial("002")
                                                                                 .key("@key2")
                                                                                 .currency("COP")
@@ -373,10 +373,10 @@ class HandlerTest {
                                                                                 .tip(new BigDecimal("2.00"))
                                                                                 .build();
 
-    DisbursementValidateRequestDTO requestDTO = new DisbursementValidateRequestDTO();
+    PayoutValidateRequestDTO requestDTO = new PayoutValidateRequestDTO();
     requestDTO.setDigitalToken("test-token");
     requestDTO.setNit("123456789");
-    requestDTO.setMid("merchant-123");
+    requestDTO.setCu("merchant-123");
     requestDTO.setOriginDateTime("2025-08-20T10:00:00");
     requestDTO.setDispersionDateTime("2025-08-20T10:00:00.000");
     requestDTO.setDispersionReference("REF-001");
@@ -387,13 +387,13 @@ class HandlerTest {
     return requestDTO;
   }
 
-  private DisburserUseCase.DisbursementResult createSuccessResult() {
-    List<DisburserUseCase.RecipientResult> successfulRecipients = Arrays.asList(
-        new DisburserUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1"),
-        new DisburserUseCase.RecipientResult("txn-2", "002", "@key2", new BigDecimal("200.00"), "msg-2")
+  private PayerUseCase.DisbursementResult createSuccessResult() {
+    List<PayerUseCase.RecipientResult> successfulRecipients = Arrays.asList(
+        new PayerUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1"),
+        new PayerUseCase.RecipientResult("txn-2", "002", "@key2", new BigDecimal("200.00"), "msg-2")
     );
 
-    return new DisburserUseCase.DisbursementResult(
+    return new PayerUseCase.DisbursementResult(
         "test-disbursement-id",
         Constants.STATUS_SUCCESS,
         successfulRecipients,
@@ -401,16 +401,16 @@ class HandlerTest {
     );
   }
 
-  private DisburserUseCase.DisbursementResult createPartialResult() {
-    List<DisburserUseCase.RecipientResult> successfulRecipients = Collections.singletonList(
-        new DisburserUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1")
+  private PayerUseCase.DisbursementResult createPartialResult() {
+    List<PayerUseCase.RecipientResult> successfulRecipients = Collections.singletonList(
+        new PayerUseCase.RecipientResult("txn-1", "001", "@key1", new BigDecimal("100.00"), "msg-1")
     );
 
-    List<DisburserUseCase.RecipientError> failedRecipients = Collections.singletonList(
-        new DisburserUseCase.RecipientError("txn-2", "002", "@key2", new BigDecimal("200.00"), "ERR001", "Generic error")
+    List<PayerUseCase.RecipientError> failedRecipients = Collections.singletonList(
+        new PayerUseCase.RecipientError("txn-2", "002", "@key2", new BigDecimal("200.00"), "ERR001", "Generic error")
     );
 
-    return new DisburserUseCase.DisbursementResult(
+    return new PayerUseCase.DisbursementResult(
         "test-disbursement-id",
         Constants.STATUS_PARTIAL,
         successfulRecipients,
@@ -418,13 +418,13 @@ class HandlerTest {
     );
   }
 
-  private DisburserUseCase.DisbursementResult createFailedResult() {
-    List<DisburserUseCase.RecipientError> failedRecipients = Arrays.asList(
-        new DisburserUseCase.RecipientError("txn-1", "001", "@key1", new BigDecimal("100.00"), "ERR001", "Invalid account"),
-        new DisburserUseCase.RecipientError("txn-2", "002", "@key2", new BigDecimal("200.00"), "ERR002", "Account blocked")
+  private PayerUseCase.DisbursementResult createFailedResult() {
+    List<PayerUseCase.RecipientError> failedRecipients = Arrays.asList(
+        new PayerUseCase.RecipientError("txn-1", "001", "@key1", new BigDecimal("100.00"), "ERR001", "Invalid account"),
+        new PayerUseCase.RecipientError("txn-2", "002", "@key2", new BigDecimal("200.00"), "ERR002", "Account blocked")
     );
 
-    return new DisburserUseCase.DisbursementResult(
+    return new PayerUseCase.DisbursementResult(
         "test-disbursement-id",
         Constants.STATUS_FAILED,
         Collections.emptyList(),

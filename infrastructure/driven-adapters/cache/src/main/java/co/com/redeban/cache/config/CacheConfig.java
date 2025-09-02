@@ -1,6 +1,6 @@
 package co.com.redeban.cache.config;
 
-import co.com.redeban.model.disburser.Disburser;
+import co.com.redeban.model.payer.Payer;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 public class CacheConfig {
 
   @Bean
-  public Cache<String, Disburser> disburserCache(CacheProperties cacheProperties) {
+  public Cache<String, Payer> payerCache(CacheProperties cacheProperties) {
     return Caffeine.newBuilder()
         .expireAfterWrite(cacheProperties.expirationTime(), TimeUnit.SECONDS)
         .maximumSize(cacheProperties.maximumSize())

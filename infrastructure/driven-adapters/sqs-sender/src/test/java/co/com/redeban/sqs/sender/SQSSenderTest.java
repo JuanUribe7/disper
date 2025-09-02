@@ -1,8 +1,8 @@
 package co.com.redeban.sqs.sender;
 
-import co.com.redeban.model.disbursementmessage.DisbursementMessage;
+import co.com.redeban.model.disbursementmessage.PayoutMessage;
 import co.com.redeban.sqs.sender.config.SQSSenderProperties;
-import co.com.redeban.sqs.sender.dto.DisbursementMessageDTO;
+import co.com.redeban.sqs.sender.dto.PayoutMessageDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ class SQSSenderTest {
 
   @Test
   void shouldSendMessageSuccessfully() throws JsonProcessingException {
-    DisbursementMessage message = mock(DisbursementMessage.class);
+    PayoutMessage message = mock(PayoutMessage.class);
     String messageJson = "{\"key\":\"value\"}";
     String queueUrl = "queue-url";
     String messageId = "message-id-123";
@@ -55,7 +55,7 @@ class SQSSenderTest {
 
     CompletableFuture<SendMessageResponse> future = CompletableFuture.completedFuture(response);
 
-    when(jacksonMapper.writeValueAsString(any(DisbursementMessageDTO.class))).thenReturn(messageJson);
+    when(jacksonMapper.writeValueAsString(any(PayoutMessageDTO.class))).thenReturn(messageJson);
     when(properties.queueUrl()).thenReturn(queueUrl);
     when(client.sendMessage(any(SendMessageRequest.class))).thenReturn(future);
 
@@ -65,7 +65,7 @@ class SQSSenderTest {
                 .expectNext(messageId)
                 .verifyComplete();
 
-    verify(jacksonMapper).writeValueAsString(any(DisbursementMessageDTO.class));
+    verify(jacksonMapper).writeValueAsString(any(PayoutMessageDTO.class));
     verify(properties).queueUrl();
 
     ArgumentCaptor<SendMessageRequest> requestCaptor = ArgumentCaptor.forClass(SendMessageRequest.class);
@@ -77,7 +77,7 @@ class SQSSenderTest {
 
   @Test
   void shouldHandleSQSClientException() throws JsonProcessingException {
-    DisbursementMessage message = mock(DisbursementMessage.class);
+    PayoutMessage message = mock(PayoutMessage.class);
     String messageJson = "{\"key\":\"value\"}";
     String queueUrl = "queue-url";
     RuntimeException sqsException = new RuntimeException("SQS error");
@@ -85,7 +85,7 @@ class SQSSenderTest {
     CompletableFuture<SendMessageResponse> future = new CompletableFuture<>();
     future.completeExceptionally(sqsException);
 
-    when(jacksonMapper.writeValueAsString(any(DisbursementMessageDTO.class))).thenReturn(messageJson);
+    when(jacksonMapper.writeValueAsString(any(PayoutMessageDTO.class))).thenReturn(messageJson);
     when(properties.queueUrl()).thenReturn(queueUrl);
     when(client.sendMessage(any(SendMessageRequest.class))).thenReturn(future);
 
@@ -95,7 +95,7 @@ class SQSSenderTest {
                 .expectErrorMatches(throwable -> throwable instanceof RuntimeException)
                 .verify();
 
-    verify(jacksonMapper).writeValueAsString(any(DisbursementMessageDTO.class));
+    verify(jacksonMapper).writeValueAsString(any(PayoutMessageDTO.class));
     verify(properties).queueUrl();
     verify(client).sendMessage(any(SendMessageRequest.class));
   }

@@ -1,7 +1,7 @@
 package co.com.redeban.api.exceptionhandler;
 
-import co.com.redeban.usecase.disburser.exception.CustomException;
-import co.com.redeban.usecase.disburser.util.Constants;
+import co.com.redeban.usecase.payer.exception.CustomException;
+import co.com.redeban.usecase.payer.util.Constants;
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.reactive.error.DefaultErrorAttributes;
 import org.springframework.stereotype.Component;

@@ -1,10 +1,10 @@
 package co.com.redeban.config;
 
 import co.com.redeban.model.cache.CacheGateway;
-import co.com.redeban.model.disbursement.gateways.DisbursementRepository;
-import co.com.redeban.model.disbursementmessage.gateways.DisbursementMessageSender;
-import co.com.redeban.model.disburser.gateways.DisburserRepository;
+import co.com.redeban.model.payout.gateways.PayoutRepository;
+import co.com.redeban.model.disbursementmessage.gateways.PayoutMessageSender;
 import co.com.redeban.model.logger.Logger;
+import co.com.redeban.model.transaction.gateways.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -38,13 +38,13 @@ public class UseCasesConfigTest {
   static class TestConfig {
 
     @Bean
-    public DisburserRepository disburserRepository() {
-      return mock(DisburserRepository.class);
+    public co.com.redeban.model.payer.gateways.PayerRepository PayerRepository() {
+      return mock(co.com.redeban.model.payer.gateways.PayerRepository.class);
     }
 
     @Bean
-    public DisbursementMessageSender disbursementMessageSender() {
-      return mock(DisbursementMessageSender.class);
+    public PayoutMessageSender disbursementMessageSender() {
+      return mock(PayoutMessageSender.class);
     }
 
     @Bean
@@ -58,8 +58,13 @@ public class UseCasesConfigTest {
     }
 
     @Bean
-    public DisbursementRepository disbursementRepository() {
-      return mock(DisbursementRepository.class);
+    public PayoutRepository disbursementRepository() {
+      return mock(PayoutRepository.class);
+    }
+
+    @Bean
+    public TransactionRepository transactionRepository() {
+      return mock(TransactionRepository.class);
     }
   }
 
