@@ -4,7 +4,9 @@
       "Bash(./gradlew:*)",
       "Bash(java:*)",
       "Bash(grep:*)",
-      "Bash(ENVIRONMENT=dev java -jar applications/app-service/build/libs/Dispersiones_payers_MS.jar)"
+      "Bash(ENVIRONMENT=dev java -jar applications/app-service/build/libs/Dispersiones_payers_MS.jar)",
+      "Bash(git remote:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []
