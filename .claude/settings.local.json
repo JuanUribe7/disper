@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew:*)",
+      "Bash(java:*)",
+      "Bash(grep:*)",
+      "Bash(ENVIRONMENT=dev java -jar applications/app-service/build/libs/Dispersiones_payers_MS.jar)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

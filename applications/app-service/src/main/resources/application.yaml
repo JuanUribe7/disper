@@ -30,15 +30,29 @@ management:
     readinessstate:
       enabled: true
 cache:
-  expirationTime: "${CACHE_EXPIRATION_TIME}"
-  maximumSize: "${CACHE_MAXIMUM_SIZE}"
+  expirationTime: "${CACHE_EXPIRATION_TIME:60}"
+  maximumSize: "${CACHE_MAXIMUM_SIZE:1000}"
+  
 adapter:
   sqs:
     region: "${REGION_NAME}"
     queueUrl: "${QUEUE_URL}"
+  s3:
+    bucketName: "${S3_TX_NAME}"
+    region: "${REGION_NAME:us-east-2}"
+
 aws:
   region: "${REGION_NAME}"
   dynamodb:
     payersTableName: "${PAYERS_TABLE_NAME}"
     payoutsTableName: "${PAYOUTS_TABLE_NAME}"
     transactionsTableName: "${TRANSACTIONS_TABLE_NAME}"
+
+entrypoint:
+  sqs:
+    region: "${REGION_NAME}"
+    queueUrl: "${SQS_TX_FILE}"
+    waitTimeSeconds: 20
+    maxNumberOfMessages: 10
+    visibilityTimeoutSeconds: 10
+    numberOfThreads: 1
